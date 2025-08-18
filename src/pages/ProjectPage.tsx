@@ -8,10 +8,14 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format, parseISO } from "date-fns";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ChevronRight, Calendar } from "lucide-react";
+import { ChevronRight, Calendar, Image, Files } from "lucide-react";
 import { PasswordModal } from "@/components/PasswordModal";
+import { PhotoGallery } from "@/components/file-management/PhotoGallery";
+import { FileBrowser } from "@/components/file-management/FileBrowser";
+import { FileUpload } from "@/components/file-management/FileUpload";
 import { 
   hasValidProjectSession, 
   saveProjectSession, 
@@ -29,6 +33,7 @@ export default function ProjectPage() {
   const [isFirstLoad, setIsFirstLoad] = useState(true);
   const [projectId, setProjectId] = useState<string | null>(null);
   const [projectIdInput, setProjectIdInput] = useState("");
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
   
   const location = useLocation();
   const navigate = useNavigate();
@@ -398,55 +403,80 @@ export default function ProjectPage() {
           </CardContent>
         </Card>
         
-        <Card>
-          <CardHeader>
-            <CardTitle>Daily Reports</CardTitle>
-            <CardDescription>
-              Showing only approved reports for this project
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {reports.length === 0 ? (
-              <div className="text-center py-8">
-                <p className="text-muted-foreground">No approved reports available for this project.</p>
-              </div>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Report Name</TableHead>
-                    <TableHead>Site Conditions</TableHead>
-                    <TableHead className="w-[100px]"></TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {reports.map((report) => (
-                    <TableRow key={report.id} className="cursor-pointer hover:bg-muted/50" onClick={() => navigate(`/report?reportId=${report.id}`)}>
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <Calendar className="h-4 w-4 text-muted-foreground" />
-                          {report.fields.Date 
-                            ? format(parseISO(report.fields.Date), "MMM d, yyyy") 
-                            : "N/A"}
-                        </div>
-                      </TableCell>
-                      <TableCell className="font-medium">{report.fields["Report Name"] || "Unnamed Report"}</TableCell>
-                      <TableCell>{report.fields["Site Conditions"] || "N/A"}</TableCell>
-                      <TableCell>
-                        <Button variant="ghost" size="sm" asChild>
-                          <Link to={`/report?reportId=${report.id}`}>
-                            <ChevronRight className="h-4 w-4" />
-                          </Link>
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
-        </Card>
+        <Tabs defaultValue="reports" className="w-full">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="reports">Daily Reports</TabsTrigger>
+            <TabsTrigger value="photos">
+              <Image className="h-4 w-4 mr-1" />
+              Photos
+            </TabsTrigger>
+            <TabsTrigger value="files">
+              <Files className="h-4 w-4 mr-1" />
+              Files
+            </TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="reports" className="mt-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Daily Reports</CardTitle>
+                <CardDescription>
+                  Showing only approved reports for this project
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {reports.length === 0 ? (
+                  <div className="text-center py-8">
+                    <p className="text-muted-foreground">No approved reports available for this project.</p>
+                  </div>
+                ) : (
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Date</TableHead>
+                        <TableHead>Report Name</TableHead>
+                        <TableHead>Site Conditions</TableHead>
+                        <TableHead className="w-[100px]"></TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {reports.map((report) => (
+                        <TableRow key={report.id} className="cursor-pointer hover:bg-muted/50" onClick={() => navigate(`/report?reportId=${report.id}`)}>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <Calendar className="h-4 w-4 text-muted-foreground" />
+                              {report.fields.Date 
+                                ? format(parseISO(report.fields.Date), "MMM d, yyyy") 
+                                : "N/A"}
+                            </div>
+                          </TableCell>
+                          <TableCell className="font-medium">{report.fields["Report Name"] || "Unnamed Report"}</TableCell>
+                          <TableCell>{report.fields["Site Conditions"] || "N/A"}</TableCell>
+                          <TableCell>
+                            <Button variant="ghost" size="sm" asChild>
+                              <Link to={`/report?reportId=${report.id}`}>
+                                <ChevronRight className="h-4 w-4" />
+                              </Link>
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+          
+          <TabsContent value="photos" className="mt-6">
+            <PhotoGallery projectId={projectId} refreshTrigger={refreshTrigger} />
+          </TabsContent>
+          
+          <TabsContent value="files" className="mt-6">
+            <FileBrowser projectId={projectId} refreshTrigger={refreshTrigger} />
+          </TabsContent>
+          
+        </Tabs>
       </div>
     </ProjectLayout>
   );

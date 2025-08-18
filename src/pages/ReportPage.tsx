@@ -276,7 +276,12 @@ export default function ReportPage() {
 
   return (
     <ReportLayout>
-      <ReportViewer report={report || MOCK_REPORT} isLoading={isLoading} error={error} />
+      <ReportViewer 
+        report={report || MOCK_REPORT} 
+        isLoading={isLoading} 
+        error={error} 
+        projectId={(report || MOCK_REPORT)?.fields?.["Project"]?.[0] || ""}
+      />
     </ReportLayout>
   );
 }
