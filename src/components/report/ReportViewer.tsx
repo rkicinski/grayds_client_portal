@@ -14,9 +14,10 @@ interface ReportViewerProps {
   report: ReportData;
   isLoading: boolean;
   error: string | null;
+  projectId: string;
 }
 
-export function ReportViewer({ report, isLoading, error }: ReportViewerProps) {
+export function ReportViewer({ report, isLoading, error, projectId }: ReportViewerProps) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[70vh]">
@@ -73,7 +74,7 @@ export function ReportViewer({ report, isLoading, error }: ReportViewerProps) {
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <DailyOverview report={report} />
-        <ProgressPhotos report={report} />
+        <ProgressPhotos report={report} projectId={projectId} />
       </div>
       
       <SafetyMeeting report={report} />
